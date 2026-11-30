@@ -56,16 +56,20 @@ export const draw = (canvas, items, angle) => {
     ctx.lineWidth   = 2 * s
     ctx.stroke()
 
+    // Labels on the left half are flipped 180° so they never read upside down
+    const mid     = startAngle + slice / 2
+    const flipped = Math.cos(mid) < 0
+
     ctx.save()
     ctx.translate(cx, cy)
-    ctx.rotate(startAngle + slice / 2)
-    ctx.textAlign    = 'right'
+    ctx.rotate(flipped ? mid + Math.PI : mid)
+    ctx.textAlign    = flipped ? 'left' : 'right'
     ctx.textBaseline = 'middle'
     ctx.fillStyle    = '#ffffff'
     ctx.font         = `bold ${fontPx}px system-ui, Arial, sans-serif`
     ctx.shadowColor  = 'rgba(0,0,0,0.25)'
     ctx.shadowBlur   = 3 * s
-    ctx.fillText(truncate(ctx, name, radius * 0.68), radius - 12 * s, 0)
+    ctx.fillText(truncate(ctx, name, radius * 0.68), (flipped ? -1 : 1) * (radius - 12 * s), 0)
     ctx.restore()
   })
 

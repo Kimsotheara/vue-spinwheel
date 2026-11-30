@@ -1,68 +1,49 @@
 <template>
   <!--
-    Phone/tablet: one column — setup, wheel, participants.
-    Desktop (lg): wheel on the left, setup + participants on the right.
+    Phone/tablet: one column — setup, wheel, questions.
+    Desktop (lg): wheel on the left, setup + questions on the right.
   -->
-  <div class="grid gap-6 lg:gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
+  <div class="grid gap-6 lg:gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
 
     <!-- Setup -->
-    <section class="space-y-4 lg:col-start-2 lg:row-start-1">
+    <section ref="setupRef" class="space-y-5 lg:col-start-2 lg:row-start-1 scroll-mt-4">
       <div class="space-y-1.5">
-        <label for="wheel-title" class="text-xs font-bold uppercase tracking-widest text-gray-400">
-          Title
+        <label for="quiz-title" class="text-xs font-bold uppercase tracking-widest text-gray-400">
+          Quiz name
         </label>
-        <textarea
-          id="wheel-title"
-          ref="titleRef"
+        <input
+          id="quiz-title"
           v-model="title"
-          rows="1"
-          placeholder="What are we deciding? e.g. Who buys lunch?"
+          type="text"
+          placeholder="e.g. Friday Team Quiz"
           :maxlength="TITLE_MAX"
           :disabled="spinning"
-          @keydown.enter.prevent
-          class="block w-full resize-none overflow-hidden border border-gray-300 rounded-xl px-3 py-2.5 text-base font-semibold leading-snug break-words focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
+          autocomplete="off"
+          class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
         />
-        <p
-          class="text-right text-xs tabular-nums"
-          :class="title.length >= TITLE_MAX ? 'text-red-500 font-semibold' : 'text-gray-400'"
-        >
-          {{ title.length }} / {{ TITLE_MAX }}
-        </p>
       </div>
 
-      <form class="flex gap-2" @submit.prevent="addItem">
-        <label for="new-name" class="sr-only">Name</label>
-        <input
-          id="new-name"
-          v-model="inputName"
-          type="text"
-          placeholder="Enter a name"
-          maxlength="30"
-          enterkeyhint="done"
-          autocomplete="off"
-          class="min-w-0 flex-1 border border-gray-300 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      <div class="rounded-2xl bg-gray-50 p-4">
+        <QuestionForm
+          :initial="editingQuestion"
+          :disabled="spinning"
+          @save="onSave"
+          @cancel="editingId = null"
         />
-        <button
-          type="submit"
-          class="shrink-0 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors"
-        >
-          Add
-        </button>
-      </form>
+      </div>
     </section>
 
     <!-- Wheel -->
     <section class="space-y-5 lg:col-start-1 lg:row-start-1 lg:row-span-2">
       <h2
         v-if="displayTitle"
-        class="text-center font-bold text-gray-800 break-words"
-        :class="displayTitle.length > 80 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'"
+        class="text-center text-xl sm:text-2xl font-bold text-gray-800 break-words"
       >
         {{ displayTitle }}
       </h2>
 
       <div class="mx-auto w-full max-w-[min(100%,32rem,70dvh)]">
-        <template v-if="items.length >= 2">
+        <template v-if="questions.length >= 2">
           <div
             aria-hidden="true"
             class="mx-auto w-0 h-0 border-l-[10px] border-r-[10px] border-t-[22px] sm:border-l-[12px] sm:border-r-[12px] sm:border-t-[26px] border-l-transparent border-r-transparent border-t-gray-800"
@@ -70,7 +51,7 @@
           <canvas
             ref="canvasRef"
             role="img"
-            :aria-label="`Wheel with ${items.length} names`"
+            :aria-label="`Wheel with ${questions.length} questions`"
             class="block w-full aspect-square rounded-full shadow-xl"
           />
         </template>
@@ -80,14 +61,14 @@
           class="mt-[22px] sm:mt-[26px] aspect-square rounded-full border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-2 p-8 text-center"
         >
           <span class="text-6xl">🎡</span>
-          <p class="text-sm text-gray-400">Add at least 2 names to spin the wheel</p>
+          <p class="text-sm text-gray-400">Add at least 2 questions to spin the wheel</p>
         </div>
       </div>
 
-      <div class="mx-auto w-full max-w-sm space-y-4">
+      <div class="mx-auto w-full max-w-sm">
         <button
-          v-if="items.length >= 2"
-          @click="spin"
+          v-if="questions.length >= 2"
+          @click="startSpin"
           :disabled="spinning"
           :class="[
             'w-full py-3 rounded-xl font-bold text-base transition-all',
@@ -98,33 +79,15 @@
         >
           {{ spinning ? 'Spinning…' : 'Spin!' }}
         </button>
-
-        <Transition name="pop">
-          <div
-            v-if="winner"
-            role="status"
-            class="rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-400 px-5 py-4 text-white shadow-lg text-center"
-          >
-            <p
-              class="opacity-90 mb-1 break-words"
-              :class="displayTitle.length > 40
-                ? 'text-sm font-semibold leading-snug'
-                : 'text-xs font-bold uppercase tracking-widest'"
-            >
-              🎉 {{ displayTitle || 'Winner' }}
-            </p>
-            <p class="text-2xl font-bold break-words">{{ winner }}</p>
-          </div>
-        </Transition>
       </div>
     </section>
 
-    <!-- Participants -->
-    <section v-if="items.length > 0" class="space-y-2 lg:col-start-2 lg:row-start-2">
+    <!-- Questions -->
+    <section v-if="questions.length > 0" class="space-y-2 lg:col-start-2 lg:row-start-2">
       <div class="flex items-center justify-between">
-        <p class="text-sm font-semibold text-gray-500">Participants ({{ items.length }})</p>
+        <p class="text-sm font-semibold text-gray-500">Questions ({{ questions.length }})</p>
         <button
-          @click="clearAll"
+          @click="onClearAll"
           :disabled="spinning"
           class="text-xs text-red-400 hover:text-red-600 font-semibold transition-colors py-2 disabled:opacity-40"
         >
@@ -133,64 +96,108 @@
       </div>
       <ul class="space-y-2 lg:max-h-[50dvh] lg:overflow-y-auto lg:pr-1">
         <li
-          v-for="(item, i) in items"
-          :key="i"
-          class="flex items-center justify-between gap-2 bg-gray-50 rounded-xl pl-4 pr-1 py-1"
+          v-for="(q, i) in questions"
+          :key="q.id"
+          class="flex items-start gap-3 rounded-xl pl-3 pr-1 py-2 transition-colors"
+          :class="q.id === editingId ? 'bg-blue-50 ring-2 ring-blue-400' : 'bg-gray-50'"
         >
-          <div class="flex min-w-0 items-center gap-3 py-1.5">
-            <span class="w-3 h-3 rounded-full shrink-0" :style="{ background: segmentColor(i) }" />
-            <span class="min-w-0 text-sm font-medium text-gray-700 break-words">{{ item }}</span>
-          </div>
-          <button
-            @click="removeItem(i)"
-            :disabled="spinning"
-            :aria-label="`Remove ${item}`"
-            class="shrink-0 grid place-items-center w-10 h-10 rounded-lg text-xl leading-none text-gray-300 hover:text-red-400 hover:bg-red-50 transition-colors disabled:opacity-40"
+          <span
+            class="mt-1 shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-white"
+            :style="{ background: segmentColor(i) }"
           >
-            ×
-          </button>
+            Q{{ i + 1 }}
+          </span>
+          <div class="min-w-0 flex-1 py-1">
+            <p class="text-sm font-medium text-gray-800 break-words line-clamp-2">{{ q.text }}</p>
+            <p class="mt-0.5 text-xs text-gray-400 break-words">
+              {{ q.answers.length }} answers · <span class="text-green-600">✓ {{ q.answers[q.correct] }}</span>
+            </p>
+          </div>
+          <div class="flex shrink-0">
+            <button
+              @click="startEdit(q.id)"
+              :disabled="spinning"
+              :aria-label="`Edit question ${i + 1}`"
+              class="grid place-items-center w-10 h-10 rounded-lg text-base text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors disabled:opacity-40"
+            >
+              ✎
+            </button>
+            <button
+              @click="onRemove(q.id)"
+              :disabled="spinning"
+              :aria-label="`Remove question ${i + 1}`"
+              class="grid place-items-center w-10 h-10 rounded-lg text-xl leading-none text-gray-300 hover:text-red-400 hover:bg-red-50 transition-colors disabled:opacity-40"
+            >
+              ×
+            </button>
+          </div>
         </li>
       </ul>
     </section>
 
+    <ResultModal
+      :question="resultQuestion"
+      :number="resultIndex + 1"
+      :color="segmentColor(resultIndex)"
+      :quiz-title="displayTitle"
+      @close="closeResult"
+      @spin-again="spinAgain"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useWheelSpinner } from './useWheelSpinner.js'
+import { computed, ref } from 'vue'
+import { TITLE_MAX, useWheelSpinner } from './useWheelSpinner.js'
 import { segmentColor } from './wheelDraw.js'
+import QuestionForm from './QuestionForm.vue'
+import ResultModal from './ResultModal.vue'
 
-const TITLE_MAX = 500
-
-const { canvasRef, title, items, inputName, spinning, winner, spin, addItem, removeItem, clearAll } = useWheelSpinner()
+const {
+  canvasRef, title, questions, spinning,
+  resultIndex, resultQuestion, closeResult,
+  spin, addQuestion, updateQuestion, removeQuestion, clearAll,
+} = useWheelSpinner()
 
 const displayTitle = computed(() => title.value.trim())
 
-// Grow the title box to fit its text (titles are single-line, so pasted newlines become spaces)
-const titleRef = ref(null)
-const autoGrow = () => {
-  const el = titleRef.value
-  if (!el) return
-  el.style.height = 'auto'
-  el.style.height = `${el.scrollHeight}px`
-}
-watch(title, (v) => {
-  if (/[\r\n]/.test(v)) title.value = v.replace(/[\r\n]+/g, ' ')
-  nextTick(autoGrow)
-})
-onMounted(() => {
-  autoGrow()
-  window.addEventListener('resize', autoGrow)
-})
-onBeforeUnmount(() => window.removeEventListener('resize', autoGrow))
-</script>
+// Editing
+const setupRef        = ref(null)
+const editingId       = ref(null)
+const editingQuestion = computed(() => questions.value.find((q) => q.id === editingId.value) ?? null)
 
-<style scoped>
-.pop-enter-active { animation: pop 0.35s ease; }
-@keyframes pop {
-  0%   { transform: scale(0.75); opacity: 0; }
-  65%  { transform: scale(1.05); }
-  100% { transform: scale(1);    opacity: 1; }
+const startEdit = (id) => {
+  editingId.value = id
+  setupRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
-</style>
+
+const onSave = (q) => {
+  if (editingId.value) {
+    updateQuestion(editingId.value, q)
+    editingId.value = null
+  } else {
+    addQuestion(q)
+  }
+}
+
+const onRemove = (id) => {
+  if (id === editingId.value) editingId.value = null
+  removeQuestion(id)
+}
+
+const onClearAll = () => {
+  editingId.value = null
+  clearAll()
+}
+
+// Spinning
+const startSpin = () => {
+  editingId.value = null
+  spin()
+}
+
+const spinAgain = () => {
+  closeResult()
+  startSpin()
+}
+</script>
