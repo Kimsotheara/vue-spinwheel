@@ -1,9 +1,22 @@
 let audioCtx = null
 
 const getAudioCtx = () => {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)()
-  if (audioCtx.state === 'suspended') audioCtx.resume()
+  if (!audioCtx || audioCtx.state === 'closed') {
+    audioCtx    = new (window.AudioContext || window.webkitAudioContext)()
+    noiseBuffer = null // rebuild for the new context's sample rate
+  }
+  // 'suspended' (autoplay rules) or 'interrupted' (Safari, e.g. after the output device changed)
+  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {})
   return audioCtx
+}
+
+// When headphones/earset are plugged in or out (or Bluetooth connects), start a fresh audio
+// context on the next sound so it plays through whatever output the computer is now using.
+if (typeof navigator !== 'undefined' && navigator.mediaDevices?.addEventListener) {
+  navigator.mediaDevices.addEventListener('devicechange', () => {
+    audioCtx?.close().catch(() => {})
+    audioCtx = null
+  })
 }
 
 export const playTick = () => {
