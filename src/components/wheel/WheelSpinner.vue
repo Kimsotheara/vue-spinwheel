@@ -157,7 +157,7 @@
           <div class="min-w-0 flex-1 py-1">
             <p class="text-sm font-medium text-gray-800 break-words line-clamp-2">{{ q.text }}</p>
             <p class="mt-0.5 text-xs text-gray-400 break-words">
-              <span v-if="q.used" class="font-semibold text-gray-500">Asked · </span>{{ q.answers.length }} answers · <span class="text-green-600">✓ {{ q.answers[q.correct] }}</span>
+              <span v-if="q.used" class="font-semibold text-gray-500">Removed · </span>{{ q.answers.length }} answers · <span class="text-green-600">✓ {{ q.answers[q.correct] }}</span>
             </p>
           </div>
           <div class="flex shrink-0">
@@ -188,6 +188,7 @@
       :color="segmentColor(resultIndex)"
       :quiz-title="displayTitle"
       @close="closeResult"
+      @remove="removeResult"
       @spin-again="spinAgain"
     />
   </div>
@@ -202,7 +203,7 @@ import ResultModal from './ResultModal.vue'
 
 const {
   canvasRef, title, questions, remaining, usedCount, spinning,
-  resultIndex, resultQuestion, closeResult,
+  resultIndex, resultQuestion, closeResult, removeResult,
   spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed,
 } = useWheelSpinner()
 
@@ -251,7 +252,7 @@ const startSpin = () => {
 }
 
 const spinAgain = () => {
-  closeResult() // takes the shown question off the wheel
+  closeResult() // the question stays on the wheel unless the user removed it
   startSpin()
 }
 </script>

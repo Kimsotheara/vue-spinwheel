@@ -55,7 +55,7 @@ export const useWheelSpinner = () => {
   const spinning  = ref(false)
   const resultId  = ref(null)
 
-  // Questions already picked by a spin are taken off the wheel until reset.
+  // Questions the user removed from the wheel (via the result popup) stay off it until reset.
   const remaining = computed(() => questions.value.filter((q) => !q.used))
   const usedCount = computed(() => questions.value.length - remaining.value.length)
 
@@ -110,8 +110,13 @@ export const useWheelSpinner = () => {
     resultId.value = remaining.value[Math.floor(offset / slice) % n].id
   }
 
-  // Closing the popup takes the shown question off the wheel so it can't be picked again.
+  // Closing the popup leaves the question on the wheel so it can come up again.
   const closeResult = () => {
+    resultId.value = null
+  }
+
+  // "Remove from wheel" takes the shown question off so it can't be picked again (until reset).
+  const removeResult = () => {
     const q = questions.value.find((x) => x.id === resultId.value)
     if (q) q.used = true
     resultId.value = null
@@ -155,7 +160,7 @@ export const useWheelSpinner = () => {
 
   return {
     canvasRef, title, questions, remaining, usedCount, spinning,
-    resultIndex, resultQuestion, closeResult,
+    resultIndex, resultQuestion, closeResult, removeResult,
     spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed,
   }
 }

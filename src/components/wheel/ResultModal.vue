@@ -71,16 +71,22 @@
             </p>
           </Transition>
 
-          <div class="mt-6 sm:mt-8 flex gap-3">
+          <div class="mt-6 sm:mt-8 flex flex-wrap gap-3">
             <button
               @click="$emit('spin-again')"
-              class="flex-1 py-4 rounded-2xl text-lg font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 transition-all"
+              class="basis-full sm:basis-0 flex-1 py-4 rounded-2xl text-lg font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 transition-all"
             >
               Spin again
             </button>
             <button
+              @click="$emit('remove')"
+              class="flex-1 sm:flex-none px-6 py-4 rounded-2xl text-lg font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+            >
+              Remove this Question
+            </button>
+            <button
               @click="$emit('close')"
-              class="shrink-0 px-6 py-4 rounded-2xl text-lg font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
+              class="flex-1 sm:flex-none px-6 py-4 rounded-2xl text-lg font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
             >
               Close
             </button>
@@ -102,7 +108,7 @@ const props = defineProps({
   color:     { type: String, default: '#4D96FF' },
   quizTitle: { type: String, default: '' },
 })
-const emit = defineEmits(['close', 'spin-again'])
+const emit = defineEmits(['close', 'remove', 'spin-again'])
 
 const picked      = ref(null)
 const firstAnswer = ref(null)
