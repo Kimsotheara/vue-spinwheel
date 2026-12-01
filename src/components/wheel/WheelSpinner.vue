@@ -5,12 +5,12 @@
   -->
   <!-- While spinning (and while the result is open) only the wheel is shown, full width. -->
   <div
-    class="grid gap-6 lg:gap-10"
-    :class="focusMode ? '' : 'lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]'"
+    class="grid grid-cols-1 gap-6 lg:gap-10"
+    :class="wheelOnly ? '' : 'lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]'"
   >
 
     <!-- Setup -->
-    <section v-show="!focusMode" ref="setupRef" class="space-y-5 lg:col-start-2 lg:row-start-1 scroll-mt-4">
+    <section v-show="!wheelOnly" ref="setupRef" class="space-y-5 lg:col-start-2 lg:row-start-1 scroll-mt-4">
       <div class="space-y-1.5">
         <label for="quiz-title" class="text-xs font-bold uppercase tracking-widest text-gray-400">
           Quiz name
@@ -48,7 +48,7 @@
 
       <div
         class="mx-auto w-full transition-[max-width] duration-500"
-        :class="focusMode ? 'max-w-[min(100%,52rem,calc(100dvh-13rem))]' : 'max-w-[min(100%,40rem,calc(100dvh-10rem))]'"
+        :class="wheelOnly ? 'max-w-[min(100%,52rem,calc(100dvh-13rem))]' : 'max-w-[min(100%,40rem,calc(100dvh-10rem))]'"
       >
         <template v-if="remaining.length >= 1">
           <div
@@ -80,6 +80,13 @@
           <template v-else>
             <span class="text-6xl">🎡</span>
             <p class="text-sm text-gray-400">Add a question to spin the wheel</p>
+            <button
+              v-if="!panelOpen"
+              @click="panelOpen = true"
+              class="mt-1 px-4 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 transition-all"
+            >
+              Add questions
+            </button>
           </template>
         </div>
       </div>
@@ -98,11 +105,19 @@
         >
           {{ spinning ? 'Spinning…' : 'Spin!' }}
         </button>
+        <button
+          v-if="!focusMode"
+          @click="panelOpen = !panelOpen"
+          :aria-expanded="panelOpen"
+          class="mt-3 w-full py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
+        >
+          {{ panelOpen ? 'Hide questions' : 'Manage questions' }}
+        </button>
       </div>
     </section>
 
     <!-- Questions -->
-    <section v-if="questions.length > 0" v-show="!focusMode" class="space-y-2 lg:col-start-2 lg:row-start-2">
+    <section v-if="questions.length > 0" v-show="!wheelOnly" class="space-y-2 lg:col-start-2 lg:row-start-2">
       <div class="flex items-center justify-between">
         <p class="text-sm font-semibold text-gray-500">
           Questions ({{ questions.length }})
@@ -195,6 +210,10 @@ const displayTitle = computed(() => title.value.trim())
 
 // Hide the setup form and question list while the wheel spins and the result is showing.
 const focusMode = computed(() => spinning.value || resultQuestion.value !== null)
+
+// The setup form and question list stay hidden until the user opens them.
+const panelOpen = ref(false)
+const wheelOnly = computed(() => focusMode.value || !panelOpen.value)
 
 // Editing
 const setupRef        = ref(null)

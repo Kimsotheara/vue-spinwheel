@@ -102,7 +102,8 @@ const textRef = ref(null)
 // Grow the question box to fit its text
 const autoGrow = () => {
   const el = textRef.value
-  if (!el) return
+  // Skip while hidden (e.g. the panel is closed) — it would measure 0 and collapse the box
+  if (!el || el.offsetParent === null) return
   el.style.height = 'auto'
   el.style.height = `${el.scrollHeight}px`
 }
@@ -148,6 +149,18 @@ watch(text, (v) => {
   if (/[\r\n]/.test(v)) text.value = v.replace(/[\r\n]+/g, ' ')
   nextTick(autoGrow)
 })
-onMounted(() => window.addEventListener('resize', autoGrow))
-onBeforeUnmount(() => window.removeEventListener('resize', autoGrow))
+// Re-measure whenever the box's width changes: window resize, layout change, or the panel being opened
+let ro = null
+let lastWidth = 0
+onMounted(() => {
+  if (typeof ResizeObserver === 'undefined' || !textRef.value) return
+  ro = new ResizeObserver(([entry]) => {
+    const w = entry.contentRect.width
+    if (w === lastWidth) return
+    lastWidth = w
+    autoGrow()
+  })
+  ro.observe(textRef.value)
+})
+onBeforeUnmount(() => ro?.disconnect())
 </script>
