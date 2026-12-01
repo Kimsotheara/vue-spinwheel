@@ -112,7 +112,8 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { LETTERS, isLucky } from './useWheelSpinner.js'
-import { playCelebration } from './wheelAudio.js'
+import { playReveal, playSorry } from './wheelAudio.js'
+import { celebrate } from './celebrate.js'
 
 const props = defineProps({
   question:  { type: Object, default: null },
@@ -131,7 +132,8 @@ const isCorrect   = computed(() => picked.value === props.question?.correct)
 const choose = (i) => {
   if (picked.value !== null) return
   picked.value = i
-  if (i === props.question.correct) playCelebration()
+  if (i === props.question.correct) celebrate()
+  else playSorry()
 }
 
 const answerClass = (i) => {
@@ -156,7 +158,8 @@ watch(() => props.question?.id, (id) => {
   if (id) {
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
-    if (lucky.value) playCelebration()
+    if (lucky.value) celebrate()
+    else playReveal()
     nextTick(() => (lucky.value ? luckyBox.value : firstAnswer.value)?.focus())
   } else {
     document.body.style.overflow = ''

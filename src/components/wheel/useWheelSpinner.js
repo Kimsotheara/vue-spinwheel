@@ -1,6 +1,6 @@
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { draw, segmentColor } from './wheelDraw.js'
-import { playTick } from './wheelAudio.js'
+import { playSpinStart, playTick } from './wheelAudio.js'
 import defaultQuestions from '../../data/questions.json'
 
 const STORAGE_KEY = 'wheel-quiz'
@@ -86,6 +86,7 @@ export const useWheelSpinner = () => {
 
     resultId.value = null
     spinning.value = true
+    playSpinStart()
 
     let velocity    = Math.random() * 10 + 20
     const slice     = (2 * Math.PI) / remaining.value.length
