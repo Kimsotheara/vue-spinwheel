@@ -13,7 +13,7 @@
         :maxlength="QUESTION_MAX"
         :disabled="disabled"
         @keydown.enter.prevent
-        class="block w-full resize-none overflow-hidden border border-gray-300 rounded-xl px-3 py-2.5 text-base font-semibold leading-snug break-words focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
+        class="block w-full resize-none overflow-hidden border border-gray-300 rounded-xl px-3 py-2.5 text-base font-semibold leading-relaxed break-words focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
       />
       <p
         class="text-right text-xs tabular-nums"

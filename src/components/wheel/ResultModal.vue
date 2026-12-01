@@ -20,7 +20,7 @@
               >
                 Q{{ number }}
               </span>
-              <span v-if="quizTitle" class="min-w-0 truncate text-sm sm:text-base font-semibold text-gray-400">
+              <span v-if="quizTitle" class="min-w-0 truncate py-0.5 text-sm sm:text-base leading-relaxed font-semibold text-gray-400">
                 {{ quizTitle }}
               </span>
             </div>
@@ -33,11 +33,23 @@
             </button>
           </div>
 
-          <h2 id="result-question" class="text-2xl sm:text-4xl font-bold text-gray-800 leading-snug break-words">
+          <h2 id="result-question" class="text-2xl sm:text-4xl font-bold text-gray-800 leading-relaxed break-words whitespace-pre-line">
             {{ question.text }}
           </h2>
 
-          <ul class="mt-6 sm:mt-8 space-y-3">
+          <div
+            v-if="lucky"
+            ref="luckyBox"
+            tabindex="-1"
+            class="mt-6 sm:mt-8 rounded-2xl bg-amber-50 px-5 py-8 text-center focus:outline-none"
+          >
+            <p class="text-6xl sm:text-7xl">🎁</p>
+            <p class="mt-3 text-2xl sm:text-4xl leading-relaxed font-bold text-amber-700 break-words">
+              {{ question.answers[0] || 'Lucky!' }}
+            </p>
+          </div>
+
+          <ul v-else class="mt-6 sm:mt-8 space-y-3">
             <li v-for="(answer, i) in question.answers" :key="i">
               <button
                 :ref="(el) => { if (i === 0) firstAnswer = el }"
@@ -52,7 +64,7 @@
                 >
                   {{ picked !== null && i === question.correct ? '✓' : picked === i ? '✕' : LETTERS[i] }}
                 </span>
-                <span class="min-w-0 text-lg sm:text-2xl font-medium break-words">{{ answer }}</span>
+                <span class="min-w-0 text-lg sm:text-2xl leading-relaxed font-medium break-words">{{ answer }}</span>
               </button>
             </li>
           </ul>
@@ -82,7 +94,7 @@
               @click="$emit('remove')"
               class="flex-1 sm:flex-none px-6 py-4 rounded-2xl text-lg font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
             >
-              Remove this Question
+              {{ lucky ? 'Remove from wheel' : 'Remove this Question' }}
             </button>
             <button
               @click="$emit('close')"
@@ -99,7 +111,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { LETTERS } from './useWheelSpinner.js'
+import { LETTERS, isLucky } from './useWheelSpinner.js'
 import { playCelebration } from './wheelAudio.js'
 
 const props = defineProps({
@@ -112,6 +124,8 @@ const emit = defineEmits(['close', 'remove', 'spin-again'])
 
 const picked      = ref(null)
 const firstAnswer = ref(null)
+const luckyBox    = ref(null)
+const lucky       = computed(() => !!props.question && isLucky(props.question))
 const isCorrect   = computed(() => picked.value === props.question?.correct)
 
 const choose = (i) => {
@@ -142,7 +156,8 @@ watch(() => props.question?.id, (id) => {
   if (id) {
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
-    nextTick(() => firstAnswer.value?.focus())
+    if (lucky.value) playCelebration()
+    nextTick(() => (lucky.value ? luckyBox.value : firstAnswer.value)?.focus())
   } else {
     document.body.style.overflow = ''
     window.removeEventListener('keydown', onKey)

@@ -41,7 +41,7 @@
     <section class="space-y-5 lg:col-start-1 lg:row-start-1 lg:row-span-2">
       <h2
         v-if="displayTitle"
-        class="text-center text-xl sm:text-2xl font-bold text-gray-800 break-words"
+        class="text-center text-xl sm:text-2xl leading-relaxed font-bold text-gray-800 break-words"
       >
         {{ displayTitle }}
       </h2>
@@ -80,6 +80,12 @@
           <template v-else>
             <span class="text-6xl">🎡</span>
             <p class="text-sm text-gray-400">Add a question to spin the wheel</p>
+            <button
+              @click="onLoadDefaults"
+              class="mt-1 px-4 py-2 rounded-xl text-sm font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"
+            >
+              Load default questions
+            </button>
             <button
               v-if="!panelOpen"
               @click="panelOpen = true"
@@ -125,6 +131,13 @@
         </p>
         <div class="flex gap-3">
           <button
+            @click="onLoadDefaults"
+            :disabled="spinning"
+            class="text-xs text-blue-500 hover:text-blue-700 font-semibold transition-colors py-2 disabled:opacity-40"
+          >
+            Load defaults
+          </button>
+          <button
             v-if="usedCount"
             @click="resetUsed"
             :disabled="spinning"
@@ -155,9 +168,11 @@
             Q{{ i + 1 }}
           </span>
           <div class="min-w-0 flex-1 py-1">
-            <p class="text-sm font-medium text-gray-800 break-words line-clamp-2">{{ q.text }}</p>
-            <p class="mt-0.5 text-xs text-gray-400 break-words">
-              <span v-if="q.used" class="font-semibold text-gray-500">Removed · </span>{{ q.answers.length }} answers · <span class="text-green-600">✓ {{ q.answers[q.correct] }}</span>
+            <p class="text-sm leading-relaxed font-medium text-gray-800 break-words line-clamp-2">{{ q.text }}</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-gray-400 break-words">
+              <span v-if="q.used" class="font-semibold text-gray-500">Removed · </span>
+              <span v-if="isLucky(q)" class="text-amber-600">🎁 Lucky slice<template v-if="q.answers[0]"> · {{ q.answers[0] }}</template></span>
+              <template v-else>{{ q.answers.length }} answers · <span class="text-green-600">✓ {{ q.answers[q.correct] }}</span></template>
             </p>
           </div>
           <div class="flex shrink-0">
@@ -196,7 +211,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { TITLE_MAX, useWheelSpinner } from './useWheelSpinner.js'
+import { TITLE_MAX, isLucky, useWheelSpinner } from './useWheelSpinner.js'
 import { segmentColor } from './wheelDraw.js'
 import QuestionForm from './QuestionForm.vue'
 import ResultModal from './ResultModal.vue'
@@ -204,7 +219,7 @@ import ResultModal from './ResultModal.vue'
 const {
   canvasRef, title, questions, remaining, usedCount, spinning,
   resultIndex, resultQuestion, closeResult, removeResult,
-  spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed,
+  spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed, loadDefaults,
 } = useWheelSpinner()
 
 const displayTitle = computed(() => title.value.trim())
@@ -243,6 +258,11 @@ const onRemove = (id) => {
 const onClearAll = () => {
   editingId.value = null
   clearAll()
+}
+
+const onLoadDefaults = () => {
+  editingId.value = null
+  loadDefaults()
 }
 
 // Spinning

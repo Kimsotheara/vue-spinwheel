@@ -1,1 +1,8 @@
 @import "tailwindcss";
+@import "@fontsource-variable/noto-sans-khmer";
+
+/* English keeps the system font; Khmer characters fall through to Noto Sans Khmer (bundled, works offline). */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, "Noto Sans Khmer Variable", "Khmer OS", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}

@@ -1,31 +1,41 @@
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { draw, segmentColor } from './wheelDraw.js'
 import { playTick } from './wheelAudio.js'
+import defaultQuestions from '../../data/questions.json'
 
 const STORAGE_KEY = 'wheel-quiz'
 
 export const TITLE_MAX    = 100
 export const QUESTION_MAX = 500
 export const ANSWER_MAX   = 150
-export const MIN_ANSWERS  = 3
+export const MIN_ANSWERS  = 2
 export const MAX_ANSWERS  = 4
 export const LETTERS      = ['A', 'B', 'C', 'D']
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 
-const DEFAULT_QUESTIONS = [
-  { text: 'What is the capital of Cambodia?', answers: ['Siem Reap', 'Phnom Penh', 'Battambang', 'Kampot'], correct: 1 },
-  { text: 'How many days are in a leap year?', answers: ['364', '365', '366'], correct: 2 },
-  { text: 'Which planet is known as the Red Planet?', answers: ['Venus', 'Mars', 'Jupiter', 'Saturn'], correct: 1 },
-  { text: 'What is 7 × 8?', answers: ['54', '56', '64'], correct: 1 },
-].map((q) => ({ id: newId(), ...q, used: false }))
+// A "lucky" slice has no quiz: no correct answer and at most one prize text (e.g. "Gift").
+export const isLucky = (q) => !Number.isInteger(q?.correct)
 
-const isValidQuestion = (q) =>
-  q && typeof q.text === 'string' && q.text.trim() &&
-  Array.isArray(q.answers) &&
-  q.answers.length >= MIN_ANSWERS && q.answers.length <= MAX_ANSWERS &&
-  q.answers.every((a) => typeof a === 'string' && a.trim()) &&
-  Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.answers.length
+const isValidQuestion = (q) => {
+  if (!q || typeof q.text !== 'string' || !q.text.trim() || !Array.isArray(q.answers)) return false
+  if (!q.answers.every((a) => typeof a === 'string' && a.trim())) return false
+  if (isLucky(q)) return q.answers.length <= 1
+  return q.answers.length >= MIN_ANSWERS && q.answers.length <= MAX_ANSWERS &&
+    q.correct >= 0 && q.correct < q.answers.length
+}
+
+const toQuestion = (q) => ({
+  id: q.id || newId(),
+  text: q.text,
+  answers: q.answers,
+  correct: isLucky(q) ? null : q.correct,
+  used: !!q.used,
+})
+
+// Defaults come from src/data/questions.json; entries that don't fit the rules above are skipped.
+const makeDefaults = () =>
+  defaultQuestions.filter(isValidQuestion).map((q) => toQuestion({ ...q, id: null, used: false }))
 
 const load = () => {
   try {
@@ -48,8 +58,8 @@ export const useWheelSpinner = () => {
   const title     = ref(typeof saved.title === 'string' ? saved.title.slice(0, TITLE_MAX) : '')
   const questions = ref(
     Array.isArray(saved.questions)
-      ? saved.questions.filter(isValidQuestion).map((q) => ({ id: q.id || newId(), text: q.text, answers: q.answers, correct: q.correct, used: !!q.used }))
-      : DEFAULT_QUESTIONS,
+      ? saved.questions.filter(isValidQuestion).map(toQuestion)
+      : makeDefaults(),
   )
   const angle     = ref(0)
   const spinning  = ref(false)
@@ -145,6 +155,13 @@ export const useWheelSpinner = () => {
     angle.value     = 0
   }
 
+  // Replace the current list with the questions from src/data/questions.json.
+  const loadDefaults = () => {
+    questions.value = makeDefaults()
+    resultId.value  = null
+    angle.value     = 0
+  }
+
   onMounted(redraw)
   watch(questions, async () => { await nextTick(); redraw() }, { deep: true })
   watch([title, questions], () => save({ title: title.value, questions: questions.value }), { deep: true })
@@ -161,6 +178,6 @@ export const useWheelSpinner = () => {
   return {
     canvasRef, title, questions, remaining, usedCount, spinning,
     resultIndex, resultQuestion, closeResult, removeResult,
-    spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed,
+    spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed, loadDefaults,
   }
 }

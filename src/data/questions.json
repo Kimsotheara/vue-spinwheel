@@ -1,0 +1,286 @@
+[
+  {
+    "text": "What are the four minimum criteria required for PV reporting?",
+    "answers": [
+      "Patient, Reporter, Event, Product",
+      "Patient, Reporter, Event, Pain",
+      "Sender, Reporter, Event, Product"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "What is RA stand for?",
+    "answers": [
+      "Regulatory Assurance",
+      "Regulatory Affairs",
+      "Regular Administration"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "What is PV stand for?",
+    "answers": [
+      "People Vigilance",
+      "Product Vigilance",
+      "Pharmacovigilance"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "ព័ត៌មានអតិបរមាដែលត្រូវរាយការណ៍អំពីផលរំខានរបស់ឱសថមាន (Minimum requirement of AE/ADR report)៖\nI. អត្តសញ្ញាណរបស់អ្នកជំងឺ / Patient identification\nII. អត្តសញ្ញាណរបស់អ្នករាយការណ៍ / Reporter identification\nIII. ប្រតិកម្មរំខានដែលកើតឡើង / Adverse reaction\nIV. ព័ត៌មានឱសថដែលបានប្រើ / Product information\nចូរជ្រើសរើសចម្លើយមួយដែលត្រឹមត្រូវ។​ Please select a correct answer.",
+    "answers": [
+      "I & II",
+      "III & IV",
+      "ទាំងអស់ខាង​លើ / All above"
+    ],
+    "correct": 2
+  },
+
+
+
+  {
+    "text": "កូនស្រីរបស់អ្នកបានច្រឡំលេបថ្នាំរបស់អ្នកដោយអចេតនា​ តើករណីនេះអាចរាយការណ៍ជារបាយការណ៍សុវត្ថិភាពដែរឬទេ?\nYour daughter was accidentally taking your medicine, is this case can be report as Pharmacovigilance report?",
+    "answers": [
+      "Yes",
+      "No"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "RA ជានាយកដ្ឋានចំណាយប្រាក់ ឬ រកប្រាក់ឱ្យក្រុមហ៊ុន?​ / RA is the department earn money or expense money for company?",
+    "answers": [
+      "Expense",
+      "Earn",
+      "Both"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "តើយើងបានរៀបចំទិវាយល់ដឹងពី RA/PV ប៉ុន្មានដងក្នុងមួយឆ្នាំ? How many time we conducted RA/PV Awareness Day per year?",
+    "answers": [
+      "1 time/ year",
+      "2 times/ year"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Lucky Number",
+    "answers": [],
+    "correct": null
+  },
+  {
+    "text": "អ្នកកំពុងប្រើប្រាស់ថ្នាំដើម្បីគ្រប់គ្រងកម្រិតសម្ពាធឈាមរបស់អ្នក ហើយដឹងថាផលិតផលនេះត្រូវបានចែកចាយដោយ Zuellig Pharma។ ​អ្នក​បាន​សម្គាល់​ឃើញ​ថា សម្ពាធ​ឈាម​របស់​អ្នក​មិន​បាន​ធ្លាក់​ចុះទេ​បន្ទាប់​ពី​បាន​លេប​ថ្នាំ​នោះ​។ តើអ្នកគួររាយការណ៍វាជាទិន្នន័យ PVឬអត់?\nYou are using a medicine to control your blood pressure level and known that this product is distributed by Zuellig Pharma. And you have notice that your blood pressure is not decrease after toke that medicine. Should you report it as PV data?",
+    "answers": [
+      "Yes",
+      "No"
+    ],
+    "correct": 0
+  },
+
+
+  {
+    "text": "ចូរជ្រើសរើសចម្លើយដែលត្រឹមត្រូវទាក់ទងនឹងរយៈពេលនែការរាយការណ៍ប្រតិកម្មរំខានរបស់ឱសថនៅក្នុងក្រុមហ៊ុនZuellig Pharma.\nPlease select the correct answer of period to report of AE/ADR in Zuellig Pharma Company.",
+    "answers": [
+      "No need to report",
+      "Report within the same day (within 24 hour)",
+      "Report next week"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "តើអ្នកណាខ្លះដែលមានទំនួលខុសត្រូវ អោយប្រាកដថាអ្នកប្រើប្រាស់មានសុវត្ថិភាពនឹងការអនុវត្តតាមអនុលោមតាមបទប្បញ្ញត្តិ? / Who is responsible for ensuring patient safety and regulatory compliance?​",
+    "answers": [
+      "Every employee plays as a role.",
+      "RA & PV PIC is the main person."
+    ],
+    "correct": 0
+  },
+  {
+    "text": "តាមច្បាប់ តើយើងអាចលក់ឱសថដែលមិនបានចុះបញ្ជិកាបានដែរឬទេ?",
+    "answers": [
+      "Yes",
+      "No"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "តាមច្បាប់ តើយើងអាចលក់ឱសថបុរាណដែលមិនបានចុះបញ្ជិកាបានដែរឬទេ?",
+    "answers": [
+      "Yes",
+      "No"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "តើផលិតផលឱសថត្រូវចុះបញ្ជិកាជាមួយក្រសួងណា?",
+    "answers": [
+      "​​ក្រសួងរ៉ែ និង ថាមពល",
+      "ក្រសួងសេដ្ឋកិច្ច",
+      "ក្រសួងសុខាភិបាល"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "ពេលលេបថ្នាំលើសកម្រិតណែនាំ តើត្រូវរាយការណ៍ទៅផ្នែកសុវត្ថិភាពដែរឬទេ?",
+    "answers": [
+      "Yes",
+      "No"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "ប្រើថ្នាំហើយមានប្រតិកម្មរំខាន​ គួររាយការណ៍ទៅ​ PV/RA ឬ​ QA department ?",
+    "answers": [
+      "QA department",
+      "PV/RA department"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "ប្រើថ្នាំហើយមានប្រតិកម្មរំខាន​ គួររាយការណ៍ ឬ​ អត់ ?",
+    "answers": [
+      "រាយការណ៍",
+      "មិនបាច់រាយការណ៍"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Lucky wheel",
+    "answers": [
+      "Gift"
+    ],
+    "correct": null
+  },
+  {
+    "text": "Lucky wheel",
+    "answers": [
+      "Gift"
+    ],
+    "correct": null
+  },
+  {
+    "text": "Lucky wheel",
+    "answers": [
+      "Gift"
+    ],
+    "correct": null
+  },
+  {
+    "text": "Lucky wheel",
+    "answers": [
+      "Gift"
+    ],
+    "correct": null
+  },
+  {
+    "text": "Lucky wheel",
+    "answers": [
+      "Gift"
+    ],
+    "correct": null
+  },
+  {
+    "text": "Lucky wheel",
+    "answers": [
+      "Gift"
+    ],
+    "correct": null
+  },
+  {
+    "text": "Lucky wheel",
+    "answers": [
+      "Gift"
+    ],
+    "correct": null
+  },
+  {
+    "text": "Which one is the correct answer for 4 minimums information to report PV?",
+    "answers": [
+      "Report within 24 hours",
+      "Reporter Information",
+      "Employee Information"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Which one is the correct answer for 4 minimums information to report PV?",
+    "answers": [
+      "My information",
+      "Patient Information",
+      "Employee Information"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Which one is the correct answer for 4 minimums information to report PV?",
+    "answers": [
+      "Adverse event Information",
+      "Product Information",
+      "Both"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Which one is the correct answer for 4 minimums information to report PV?",
+    "answers": [
+      "Adverse event Information",
+      "Pet Information",
+      "None of them"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Which one is the correct answer for 4 minimums information to report PV?",
+    "answers": [
+      "My information",
+      "Product Information",
+      "Both"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Which one is the correct answer to report PV?",
+    "answers": [
+      "Report within 24 hours",
+      "Report within 3 days",
+      "Report within 1 week"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Which one is the correct answer to report PV?",
+    "answers": [
+      "Report immediately",
+      "Report after full information",
+      "No need to report"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Which word is the correct for safety reporting?",
+    "answers": [
+      "Product quality complaint (PQC)",
+      "Service Complaint",
+      "Adverse Event (AE)"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Which word is the correct for damage product reporting?",
+    "answers": [
+      "Product quality complaint (PQC)",
+      "Service Complaint",
+      "Adverse Event (AE)"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Which word is the correct for late delivery reporting?",
+    "answers": [
+      "Product quality complaint (PQC)",
+      "Service Complaint",
+      "Adverse Event (AE)"
+    ],
+    "correct": 2
+  }
+]
