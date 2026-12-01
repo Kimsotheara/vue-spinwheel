@@ -3,10 +3,14 @@
     Phone/tablet: one column — setup, wheel, questions.
     Desktop (lg): wheel on the left, setup + questions on the right.
   -->
-  <div class="grid gap-6 lg:gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
+  <!-- While spinning (and while the result is open) only the wheel is shown, full width. -->
+  <div
+    class="grid gap-6 lg:gap-10"
+    :class="focusMode ? '' : 'lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]'"
+  >
 
     <!-- Setup -->
-    <section ref="setupRef" class="space-y-5 lg:col-start-2 lg:row-start-1 scroll-mt-4">
+    <section v-show="!focusMode" ref="setupRef" class="space-y-5 lg:col-start-2 lg:row-start-1 scroll-mt-4">
       <div class="space-y-1.5">
         <label for="quiz-title" class="text-xs font-bold uppercase tracking-widest text-gray-400">
           Quiz name
@@ -42,8 +46,11 @@
         {{ displayTitle }}
       </h2>
 
-      <div class="mx-auto w-full max-w-[min(100%,32rem,70dvh)]">
-        <template v-if="questions.length >= 2">
+      <div
+        class="mx-auto w-full transition-[max-width] duration-500"
+        :class="focusMode ? 'max-w-[min(100%,52rem,calc(100dvh-13rem))]' : 'max-w-[min(100%,40rem,calc(100dvh-10rem))]'"
+      >
+        <template v-if="remaining.length >= 1">
           <div
             aria-hidden="true"
             class="mx-auto w-0 h-0 border-l-[10px] border-r-[10px] border-t-[22px] sm:border-l-[12px] sm:border-r-[12px] sm:border-t-[26px] border-l-transparent border-r-transparent border-t-gray-800"
@@ -51,7 +58,7 @@
           <canvas
             ref="canvasRef"
             role="img"
-            :aria-label="`Wheel with ${questions.length} questions`"
+            :aria-label="`Wheel with ${remaining.length} questions left`"
             class="block w-full aspect-square rounded-full shadow-xl"
           />
         </template>
@@ -60,14 +67,26 @@
           v-else
           class="mt-[22px] sm:mt-[26px] aspect-square rounded-full border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-2 p-8 text-center"
         >
-          <span class="text-6xl">🎡</span>
-          <p class="text-sm text-gray-400">Add at least 2 questions to spin the wheel</p>
+          <template v-if="questions.length > 0">
+            <span class="text-6xl">🎉</span>
+            <p class="text-sm text-gray-500 font-semibold">All {{ questions.length }} questions have been asked</p>
+            <button
+              @click="resetUsed"
+              class="mt-1 px-4 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 transition-all"
+            >
+              Reset wheel
+            </button>
+          </template>
+          <template v-else>
+            <span class="text-6xl">🎡</span>
+            <p class="text-sm text-gray-400">Add a question to spin the wheel</p>
+          </template>
         </div>
       </div>
 
       <div class="mx-auto w-full max-w-sm">
         <button
-          v-if="questions.length >= 2"
+          v-if="remaining.length >= 1"
           @click="startSpin"
           :disabled="spinning"
           :class="[
@@ -83,23 +102,36 @@
     </section>
 
     <!-- Questions -->
-    <section v-if="questions.length > 0" class="space-y-2 lg:col-start-2 lg:row-start-2">
+    <section v-if="questions.length > 0" v-show="!focusMode" class="space-y-2 lg:col-start-2 lg:row-start-2">
       <div class="flex items-center justify-between">
-        <p class="text-sm font-semibold text-gray-500">Questions ({{ questions.length }})</p>
-        <button
-          @click="onClearAll"
-          :disabled="spinning"
-          class="text-xs text-red-400 hover:text-red-600 font-semibold transition-colors py-2 disabled:opacity-40"
-        >
-          Clear all
-        </button>
+        <p class="text-sm font-semibold text-gray-500">
+          Questions ({{ questions.length }})
+          <span v-if="usedCount" class="font-normal text-gray-400">· {{ remaining.length }} left on wheel</span>
+        </p>
+        <div class="flex gap-3">
+          <button
+            v-if="usedCount"
+            @click="resetUsed"
+            :disabled="spinning"
+            class="text-xs text-blue-500 hover:text-blue-700 font-semibold transition-colors py-2 disabled:opacity-40"
+          >
+            Reset wheel
+          </button>
+          <button
+            @click="onClearAll"
+            :disabled="spinning"
+            class="text-xs text-red-400 hover:text-red-600 font-semibold transition-colors py-2 disabled:opacity-40"
+          >
+            Clear all
+          </button>
+        </div>
       </div>
       <ul class="space-y-2 lg:max-h-[50dvh] lg:overflow-y-auto lg:pr-1">
         <li
           v-for="(q, i) in questions"
           :key="q.id"
           class="flex items-start gap-3 rounded-xl pl-3 pr-1 py-2 transition-colors"
-          :class="q.id === editingId ? 'bg-blue-50 ring-2 ring-blue-400' : 'bg-gray-50'"
+          :class="[q.id === editingId ? 'bg-blue-50 ring-2 ring-blue-400' : 'bg-gray-50', q.used && 'opacity-50']"
         >
           <span
             class="mt-1 shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-white"
@@ -110,7 +142,7 @@
           <div class="min-w-0 flex-1 py-1">
             <p class="text-sm font-medium text-gray-800 break-words line-clamp-2">{{ q.text }}</p>
             <p class="mt-0.5 text-xs text-gray-400 break-words">
-              {{ q.answers.length }} answers · <span class="text-green-600">✓ {{ q.answers[q.correct] }}</span>
+              <span v-if="q.used" class="font-semibold text-gray-500">Asked · </span>{{ q.answers.length }} answers · <span class="text-green-600">✓ {{ q.answers[q.correct] }}</span>
             </p>
           </div>
           <div class="flex shrink-0">
@@ -154,12 +186,15 @@ import QuestionForm from './QuestionForm.vue'
 import ResultModal from './ResultModal.vue'
 
 const {
-  canvasRef, title, questions, spinning,
+  canvasRef, title, questions, remaining, usedCount, spinning,
   resultIndex, resultQuestion, closeResult,
-  spin, addQuestion, updateQuestion, removeQuestion, clearAll,
+  spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed,
 } = useWheelSpinner()
 
 const displayTitle = computed(() => title.value.trim())
+
+// Hide the setup form and question list while the wheel spins and the result is showing.
+const focusMode = computed(() => spinning.value || resultQuestion.value !== null)
 
 // Editing
 const setupRef        = ref(null)
@@ -197,7 +232,7 @@ const startSpin = () => {
 }
 
 const spinAgain = () => {
-  closeResult()
+  closeResult() // takes the shown question off the wheel
   startSpin()
 }
 </script>

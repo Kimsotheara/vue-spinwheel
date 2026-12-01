@@ -16,7 +16,7 @@ const truncate = (ctx, text, maxWidth) => {
   return t + '…'
 }
 
-// Draws at the canvas's on-screen size, using the device pixel ratio so it stays sharp.
+// items: [{ label, color }]. Draws at the canvas's on-screen size, using the device pixel ratio so it stays sharp.
 export const draw = (canvas, items, angle) => {
   if (!canvas || items.length === 0) return
 
@@ -42,7 +42,7 @@ export const draw = (canvas, items, angle) => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, size, size)
 
-  items.forEach((name, i) => {
+  items.forEach(({ label, color }, i) => {
     const startAngle = angle + i * slice
     const endAngle   = startAngle + slice
 
@@ -50,7 +50,7 @@ export const draw = (canvas, items, angle) => {
     ctx.moveTo(cx, cy)
     ctx.arc(cx, cy, radius, startAngle, endAngle)
     ctx.closePath()
-    ctx.fillStyle   = segmentColor(i)
+    ctx.fillStyle   = color
     ctx.fill()
     ctx.strokeStyle = '#ffffff'
     ctx.lineWidth   = 2 * s
@@ -69,7 +69,7 @@ export const draw = (canvas, items, angle) => {
     ctx.font         = `bold ${fontPx}px system-ui, Arial, sans-serif`
     ctx.shadowColor  = 'rgba(0,0,0,0.25)'
     ctx.shadowBlur   = 3 * s
-    ctx.fillText(truncate(ctx, name, radius * 0.68), (flipped ? -1 : 1) * (radius - 12 * s), 0)
+    ctx.fillText(truncate(ctx, label, radius * 0.68), (flipped ? -1 : 1) * (radius - 12 * s), 0)
     ctx.restore()
   })
 

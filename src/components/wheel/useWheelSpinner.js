@@ -1,5 +1,5 @@
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
-import { draw } from './wheelDraw.js'
+import { draw, segmentColor } from './wheelDraw.js'
 import { playTick } from './wheelAudio.js'
 
 const STORAGE_KEY = 'wheel-quiz'
@@ -18,7 +18,7 @@ const DEFAULT_QUESTIONS = [
   { text: 'How many days are in a leap year?', answers: ['364', '365', '366'], correct: 2 },
   { text: 'Which planet is known as the Red Planet?', answers: ['Venus', 'Mars', 'Jupiter', 'Saturn'], correct: 1 },
   { text: 'What is 7 × 8?', answers: ['54', '56', '64'], correct: 1 },
-].map((q) => ({ id: newId(), ...q }))
+].map((q) => ({ id: newId(), ...q, used: false }))
 
 const isValidQuestion = (q) =>
   q && typeof q.text === 'string' && q.text.trim() &&
@@ -48,29 +48,37 @@ export const useWheelSpinner = () => {
   const title     = ref(typeof saved.title === 'string' ? saved.title.slice(0, TITLE_MAX) : '')
   const questions = ref(
     Array.isArray(saved.questions)
-      ? saved.questions.filter(isValidQuestion).map((q) => ({ id: q.id || newId(), text: q.text, answers: q.answers, correct: q.correct }))
+      ? saved.questions.filter(isValidQuestion).map((q) => ({ id: q.id || newId(), text: q.text, answers: q.answers, correct: q.correct, used: !!q.used }))
       : DEFAULT_QUESTIONS,
   )
   const angle     = ref(0)
   const spinning  = ref(false)
   const resultId  = ref(null)
 
-  // Slices show Q1, Q2… — full question text lives in the list and the popup.
-  const labels = computed(() => questions.value.map((_, i) => `Q${i + 1}`))
+  // Questions already picked by a spin are taken off the wheel until reset.
+  const remaining = computed(() => questions.value.filter((q) => !q.used))
+  const usedCount = computed(() => questions.value.length - remaining.value.length)
+
+  // Slices show Q1, Q2… (numbered and coloured as in the full list) — text lives in the list and the popup.
+  const slices = computed(() =>
+    questions.value
+      .map((q, i) => ({ q, label: `Q${i + 1}`, color: segmentColor(i) }))
+      .filter(({ q }) => !q.used),
+  )
 
   const resultIndex    = computed(() => questions.value.findIndex((q) => q.id === resultId.value))
   const resultQuestion = computed(() => questions.value[resultIndex.value] ?? null)
 
-  const redraw = () => draw(canvasRef.value, labels.value, angle.value)
+  const redraw = () => draw(canvasRef.value, slices.value, angle.value)
 
   const spin = () => {
-    if (spinning.value || questions.value.length < 2) return
+    if (spinning.value || remaining.value.length < 1) return
 
     resultId.value = null
     spinning.value = true
 
     let velocity    = Math.random() * 10 + 20
-    const slice     = (2 * Math.PI) / questions.value.length
+    const slice     = (2 * Math.PI) / remaining.value.length
     let prevSegment = Math.floor(angle.value / slice)
 
     const frame = () => {
@@ -96,21 +104,30 @@ export const useWheelSpinner = () => {
   }
 
   const pickResult = () => {
-    const n      = questions.value.length
+    const n      = remaining.value.length
     const slice  = (2 * Math.PI) / n
     const offset = ((-Math.PI / 2 - angle.value) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)
-    resultId.value = questions.value[Math.floor(offset / slice) % n].id
+    resultId.value = remaining.value[Math.floor(offset / slice) % n].id
   }
 
-  const closeResult = () => { resultId.value = null }
+  // Closing the popup takes the shown question off the wheel so it can't be picked again.
+  const closeResult = () => {
+    const q = questions.value.find((x) => x.id === resultId.value)
+    if (q) q.used = true
+    resultId.value = null
+  }
+
+  const resetUsed = () => {
+    questions.value.forEach((q) => { q.used = false })
+  }
 
   const addQuestion = (q) => {
-    questions.value.push({ id: newId(), ...q })
+    questions.value.push({ id: newId(), ...q, used: false })
   }
 
   const updateQuestion = (id, q) => {
     const i = questions.value.findIndex((x) => x.id === id)
-    if (i !== -1) questions.value[i] = { id, ...q }
+    if (i !== -1) questions.value[i] = { id, ...q, used: questions.value[i].used }
   }
 
   const removeQuestion = (id) => {
@@ -128,7 +145,7 @@ export const useWheelSpinner = () => {
   watch([title, questions], () => save({ title: title.value, questions: questions.value }), { deep: true })
 
   // Redraw whenever the wheel's on-screen size changes (rotation, window resize, layout change).
-  // The canvas only exists while there are 2+ questions, so re-observe whenever it (re)mounts.
+  // The canvas only exists while questions remain on the wheel, so re-observe whenever it (re)mounts.
   watch(canvasRef, (el, _old, onCleanup) => {
     if (!el || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(() => redraw())
@@ -137,8 +154,8 @@ export const useWheelSpinner = () => {
   }, { immediate: true, flush: 'post' })
 
   return {
-    canvasRef, title, questions, spinning,
+    canvasRef, title, questions, remaining, usedCount, spinning,
     resultIndex, resultQuestion, closeResult,
-    spin, addQuestion, updateQuestion, removeQuestion, clearAll,
+    spin, addQuestion, updateQuestion, removeQuestion, clearAll, resetUsed,
   }
 }

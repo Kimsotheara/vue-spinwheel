@@ -3,24 +3,24 @@
     <Transition name="modal">
       <div
         v-if="question"
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900/50 p-3 sm:p-6"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-3 sm:p-6"
         @click.self="$emit('close')"
       >
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="result-question"
-          class="modal-panel w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-7 shadow-2xl"
+          class="modal-panel w-full max-w-4xl max-h-[94dvh] overflow-y-auto rounded-3xl bg-white p-6 sm:p-10 shadow-2xl"
         >
           <div class="flex items-start justify-between gap-3 mb-3">
             <div class="flex min-w-0 items-center gap-2">
               <span
-                class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold text-white"
+                class="shrink-0 rounded-lg px-3 py-1.5 text-sm sm:text-base font-bold text-white"
                 :style="{ background: color }"
               >
                 Q{{ number }}
               </span>
-              <span v-if="quizTitle" class="min-w-0 truncate text-xs font-semibold text-gray-400">
+              <span v-if="quizTitle" class="min-w-0 truncate text-sm sm:text-base font-semibold text-gray-400">
                 {{ quizTitle }}
               </span>
             </div>
@@ -33,26 +33,26 @@
             </button>
           </div>
 
-          <h2 id="result-question" class="text-xl sm:text-2xl font-bold text-gray-800 leading-snug break-words">
+          <h2 id="result-question" class="text-2xl sm:text-4xl font-bold text-gray-800 leading-snug break-words">
             {{ question.text }}
           </h2>
 
-          <ul class="mt-5 space-y-2">
+          <ul class="mt-6 sm:mt-8 space-y-3">
             <li v-for="(answer, i) in question.answers" :key="i">
               <button
                 :ref="(el) => { if (i === 0) firstAnswer = el }"
                 @click="choose(i)"
                 :disabled="picked !== null"
-                class="w-full flex items-center gap-3 rounded-xl border-2 px-3 py-3 text-left transition-colors"
+                class="w-full flex items-center gap-4 rounded-2xl border-2 px-4 py-4 sm:py-5 text-left transition-colors"
                 :class="answerClass(i)"
               >
                 <span
-                  class="shrink-0 grid place-items-center w-8 h-8 rounded-lg text-sm font-bold"
+                  class="shrink-0 grid place-items-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl text-base sm:text-xl font-bold"
                   :class="letterClass(i)"
                 >
                   {{ picked !== null && i === question.correct ? '✓' : picked === i ? '✕' : LETTERS[i] }}
                 </span>
-                <span class="min-w-0 text-base font-medium break-words">{{ answer }}</span>
+                <span class="min-w-0 text-lg sm:text-2xl font-medium break-words">{{ answer }}</span>
               </button>
             </li>
           </ul>
@@ -61,7 +61,7 @@
             <p
               v-if="picked !== null"
               role="status"
-              class="mt-4 rounded-xl px-4 py-3 text-center font-bold break-words"
+              class="mt-5 rounded-2xl px-5 py-4 text-center text-lg sm:text-2xl font-bold break-words"
               :class="isCorrect ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
             >
               <template v-if="isCorrect">🎉 Correct!</template>
@@ -71,16 +71,16 @@
             </p>
           </Transition>
 
-          <div class="mt-5 flex gap-2">
+          <div class="mt-6 sm:mt-8 flex gap-3">
             <button
               @click="$emit('spin-again')"
-              class="flex-1 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 transition-all"
+              class="flex-1 py-4 rounded-2xl text-lg font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 transition-all"
             >
               Spin again
             </button>
             <button
               @click="$emit('close')"
-              class="shrink-0 px-5 py-3 rounded-xl font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
+              class="shrink-0 px-6 py-4 rounded-2xl text-lg font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
             >
               Close
             </button>
